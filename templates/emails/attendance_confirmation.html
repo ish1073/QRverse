@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0e27; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0a0e27; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table width="600" cellpadding="0" cellspacing="0" style="background-color: #1a1f3a; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #4facfe, #00f2fe); padding: 30px; text-align: center;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700;">
+                                ✓ Attendance Confirmed!
+                            </h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="color: #ffffff; margin: 0 0 20px 0; font-size: 24px;">
+                                Great job, {{ user.first_name|default:user.username }}! 🎉
+                            </h2>
+                            
+                            <p style="color: #a0a3b1; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                                Your attendance has been successfully recorded for:
+                            </p>
+                            
+                            <div style="background: rgba(79, 172, 254, 0.15); border: 1px solid rgba(0, 242, 254, 0.3); padding: 25px; margin: 25px 0; border-radius: 12px; text-align: center;">
+                                <h3 style="color: #00f2fe; margin: 0 0 15px 0; font-size: 24px;">
+                                    {{ event.title }}
+                                </h3>
+                                <p style="color: #ffffff; font-size: 16px; margin: 0;">
+                                    📅 {{ event.event_date|date:"F d, Y" }} at {{ event.event_date|time:"H:i" }}
+                                </p>
+                                <p style="color: #a0a3b1; font-size: 14px; margin: 10px 0 0 0;">
+                                    📍 {{ event.venue }}
+                                </p>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2)); padding: 20px; margin: 25px 0; border-radius: 12px; text-align: center;">
+                                <p style="color: #ffd700; margin: 0; font-size: 14px;">
+                                    ⏰ Marked at: {{ attendance.marked_at|date:"F d, Y - H:i" }}
+                                </p>
+                                <p style="color: #ffffff; margin: 10px 0 0 0; font-size: 16px;">
+                                    Method: 
+                                    {% if attendance.marked_via == 'qr_scan' %}
+                                    <span style="color: #38ef7d;">📱 QR Code Scan</span>
+                                    {% else %}
+                                    <span style="color: #ffd700;">⌨️ Manual Entry</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            
+                            <p style="color: #a0a3b1; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                                Thank you for attending! Keep participating in events to climb the leaderboard.
+                            </p>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #0f1225; padding: 25px 30px; text-align: center; border-top: 1px solid #2a2f4a;">
+                            <p style="color: #666; font-size: 14px; margin: 0;">
+                                © 2025 {{ site_name }}. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

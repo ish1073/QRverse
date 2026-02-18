@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Feedback - {{ event.title }} - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 style="color: var(--qrv-text-white);">
+                    <i class="fas fa-comments me-2" style="color: var(--qrv-accent-yellow);"></i>Event Feedback
+                </h2>
+                <p style="color: var(--qrv-text-gray);">{{ event.title }}</p>
+            </div>
+            <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Event
+            </a>
+        </div>
+        
+        {% if is_organizer_or_admin and total_feedbacks > 0 %}
+        <!-- Summary Card (for organizers/admins) -->
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <div class="p-3" style="background: var(--qrv-bg-dark); border-radius: 8px;">
+                            <h3 style="color: var(--qrv-accent-yellow); font-weight: 700;">{{ total_feedbacks }}</h3>
+                            <p style="color: var(--qrv-text-gray); margin-bottom: 0;">Total Responses</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3" style="background: var(--qrv-bg-dark); border-radius: 8px;">
+                            <h3 style="color: var(--qrv-accent-yellow); font-weight: 700;">{{ avg_rating }}<span style="font-size: 1rem;">/ 5</span></h3>
+                            <p style="color: var(--qrv-text-gray); margin-bottom: 0;">Average Rating</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3" style="background: var(--qrv-bg-dark); border-radius: 8px;">
+                            <h3 style="color: var(--qrv-accent-yellow); font-weight: 700;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg_rating|floatformat:0|add:0 %}⭐{% else %}<span style="opacity: 0.3;">⭐</span>{% endif %}
+                                {% endfor %}
+                            </h3>
+                            <p style="color: var(--qrv-text-gray); margin-bottom: 0;">Star Rating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Feedback List -->
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0" style="color: #fff;">
+                    <i class="fas fa-list me-2"></i>
+                    {% if is_organizer_or_admin %}All Feedback ({{ total_feedbacks }}){% else %}Your Feedback{% endif %}
+                </h5>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                {% if feedbacks %}
+                <div class="list-group list-group-flush">
+                    {% for feedback in feedbacks %}
+                    <div class="list-group-item" style="background: var(--qrv-bg-card); border-color: var(--qrv-border); padding: 1.5rem;">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                {% if is_organizer_or_admin %}
+                                <h6 style="color: var(--qrv-text-white); margin-bottom: 0.25rem;">
+                                    <i class="fas fa-user me-2" style="color: var(--qrv-accent-yellow);"></i>
+                                    {{ feedback.user.get_full_name|default:feedback.user.username }}
+                                </h6>
+                                {% endif %}
+                                <div style="color: var(--qrv-accent-yellow); font-size: 1.25rem;">
+                                    {{ feedback.get_rating_display_stars }}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <small style="color: var(--qrv-text-gray);">
+                                    {{ feedback.created_at|date:"M d, Y - H:i" }}
+                                </small>
+                                {% if feedback.user == request.user %}
+                                <div class="mt-2">
+                                    <a href="{% url 'feedback:edit_feedback' event.pk %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'feedback:delete_feedback' event.pk %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if feedback.comment %}
+                        <p style="color: var(--qrv-text-white); margin-bottom: 0; padding: 1rem; background: var(--qrv-bg-dark); border-radius: 8px; margin-top: 1rem;">
+                            <i class="fas fa-quote-left me-2" style="color: var(--qrv-text-gray);"></i>
+                            {{ feedback.comment }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-comment-slash fa-3x mb-3" style="color: var(--qrv-text-gray);"></i>
+                    <p style="color: var(--qrv-text-gray);">No feedback submitted yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

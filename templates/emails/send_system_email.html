@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Send System Email - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #f5af19, #f12711); padding: 1.25rem; border: none;">
+                <h4 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-envelope me-2"></i>Send System-Wide Email
+                </h4>
+            </div>
+            <div class="card-body" style="padding: 2rem;">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            <i class="fas fa-users me-2" style="color: var(--qrv-accent-yellow);"></i>Recipients
+                        </label>
+                        {{ form.recipients }}
+                        <small style="color: var(--qrv-text-gray);">Select who should receive this email</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            <i class="fas fa-heading me-2" style="color: var(--qrv-accent-yellow);"></i>Subject
+                        </label>
+                        {{ form.subject }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            <i class="fas fa-align-left me-2" style="color: var(--qrv-accent-yellow);"></i>Message
+                        </label>
+                        {{ form.message }}
+                        <small style="color: var(--qrv-text-gray);">This message will be sent to all selected recipients</small>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #f5af19, #f12711); color: #fff; font-weight: 600; padding: 0.75rem 2rem;">
+                            <i class="fas fa-paper-plane me-2"></i>Send Email
+                        </button>
+                        <a href="{% url 'events:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Stats Card -->
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-chart-bar me-2"></i>Recipient Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid var(--qrv-border);">
+                        <span style="color: var(--qrv-text-gray);">All Users</span>
+                        <span class="badge" style="background: linear-gradient(135deg, #11998e, #38ef7d);">{{ total_users }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2" style="border-bottom: 1px solid var(--qrv-border);">
+                        <span style="color: var(--qrv-text-gray);">Participants</span>
+                        <span class="badge" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">{{ total_participants }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between align-items-center py-2">
+                        <span style="color: var(--qrv-text-gray);">Organizers</span>
+                        <span class="badge" style="background: linear-gradient(135deg, #667eea, #764ba2);">{{ total_organizers }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Tips Card -->
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #4facfe, #00f2fe); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-lightbulb me-2"></i>Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0" style="color: var(--qrv-text-white); padding-left: 1.25rem;">
+                    <li class="mb-2">Keep your message clear and concise</li>
+                    <li class="mb-2">Use meaningful subject lines</li>
+                    <li class="mb-2">Only send important announcements</li>
+                    <li class="mb-0">Emails are sent asynchronously</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

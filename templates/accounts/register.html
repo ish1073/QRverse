@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #f5af19, #ffd700); padding: 1.5rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #000; font-weight: 700;">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </h4>
+            </div>
+            <div class="card-body p-4" style="background: var(--qrv-bg-card);">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- First Name -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_first_name" class="form-label">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                            <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                                {{ form.first_name.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Last Name -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_last_name" class="form-label">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                            <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                                {{ form.last_name.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                            {{ form.username.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">Email</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                            {{ form.email.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Role -->
+                    <div class="mb-3">
+                        <label for="id_role" class="form-label">Select Your Role</label>
+                        {{ form.role }}
+                        
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Department -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_department" class="form-label">Department (Optional)</label>
+                            {{ form.department }}
+                        </div>
+                        
+                        <!-- Student ID -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_student_id" class="form-label">Student/Employee ID (Optional)</label>
+                            {{ form.student_id }}
+                        </div>
+                    </div>
+                    
+                    <!-- Phone -->
+                    <div class="mb-3">
+                        <label for="id_phone" class="form-label">Phone (Optional)</label>
+                        {{ form.phone }}
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Password -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_password1" class="form-label">Password</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                            <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                                {{ form.password1.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Confirm Password -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_password2" class="form-label">Confirm Password</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                            <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                                {{ form.password2.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors|join:", " }}
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn qrv-btn-yellow w-100">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-center" style="background: var(--qrv-bg-dark); border-top: 1px solid var(--qrv-border); border-radius: 0 0 12px 12px;">
+                <p class="mb-0" style="color: var(--qrv-text-gray);">
+                    Already have an account? 
+                    <a href="{% url 'accounts:login' %}" style="color: var(--qrv-accent-yellow);">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Send Email to Participants - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1.25rem; border: none;">
+                <h4 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-envelope me-2"></i>Email Event Participants
+                </h4>
+            </div>
+            <div class="card-body" style="padding: 2rem;">
+                <!-- Event Info -->
+                <div class="mb-4 p-3" style="background: var(--qrv-hover-dark); border-radius: 8px; border-left: 4px solid var(--qrv-accent-yellow);">
+                    <h5 style="color: var(--qrv-accent-yellow); margin: 0;">{{ event.title }}</h5>
+                    <small style="color: var(--qrv-text-gray);">
+                        <i class="fas fa-calendar me-1"></i>{{ event.event_date|date:"M d, Y" }} • 
+                        <i class="fas fa-users me-1"></i>{{ recipient_count }} participants with email
+                    </small>
+                </div>
+                
+                {% if recipient_count == 0 %}
+                <div class="alert" style="background: rgba(241, 39, 17, 0.15); border: 1px solid rgba(241, 39, 17, 0.3); color: var(--qrv-text-white);">
+                    <i class="fas fa-exclamation-triangle me-2" style="color: #f12711;"></i>
+                    No participants with valid email addresses found for this event.
+                </div>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            <i class="fas fa-heading me-2" style="color: var(--qrv-accent-yellow);"></i>Subject
+                        </label>
+                        {{ form.subject }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            <i class="fas fa-align-left me-2" style="color: var(--qrv-accent-yellow);"></i>Message
+                        </label>
+                        {{ form.message }}
+                        <small style="color: var(--qrv-text-gray);">This message will be sent to all {{ recipient_count }} registered participants</small>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn" style="background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: 600; padding: 0.75rem 2rem;">
+                            <i class="fas fa-paper-plane me-2"></i>Send Email
+                        </button>
+                        <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Event Details Card -->
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #11998e, #38ef7d); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-calendar-alt me-2"></i>Event Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="py-2" style="border-bottom: 1px solid var(--qrv-border);">
+                        <small style="color: var(--qrv-text-gray);">Date</small>
+                        <p class="mb-0" style="color: var(--qrv-text-white);">{{ event.event_date|date:"F d, Y" }}</p>
+                    </li>
+                    <li class="py-2" style="border-bottom: 1px solid var(--qrv-border);">
+                        <small style="color: var(--qrv-text-gray);">Time</small>
+                        <p class="mb-0" style="color: var(--qrv-text-white);">{{ event.event_date|time:"H:i" }}</p>
+                    </li>
+                    <li class="py-2" style="border-bottom: 1px solid var(--qrv-border);">
+                        <small style="color: var(--qrv-text-gray);">Venue</small>
+                        <p class="mb-0" style="color: var(--qrv-text-white);">{{ event.venue }}</p>
+                    </li>
+                    <li class="py-2">
+                        <small style="color: var(--qrv-text-gray);">Status</small>
+                        <p class="mb-0">
+                            <span class="badge" style="background: linear-gradient(135deg, #11998e, #38ef7d);">{{ event.get_status_display }}</span>
+                        </p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Tips Card -->
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #4facfe, #00f2fe); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-lightbulb me-2"></i>Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0" style="color: var(--qrv-text-white); padding-left: 1.25rem;">
+                    <li class="mb-2">Remind participants about event timing</li>
+                    <li class="mb-2">Share important updates</li>
+                    <li class="mb-2">Provide directions to the venue</li>
+                    <li class="mb-0">Thank participants for joining</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

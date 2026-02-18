@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #f5af19, #f12711); padding: 1rem; border: none;">
+                <h4 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-trophy me-2"></i>Attendance Leaderboard
+                </h4>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card); padding: 0;">
+                {% if leaderboard %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" style="color: var(--qrv-text-white); background: var(--qrv-bg-card);">
+                        <thead style="background: var(--qrv-hover-dark);">
+                            <tr style="border-color: var(--qrv-border);">
+                                <th class="text-center" style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Rank</th>
+                                <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Participant</th>
+                                <th class="text-center" style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Events Attended</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for participant in leaderboard %}
+                            <tr style="border-color: var(--qrv-border); background: {% if participant == user %}rgba(255, 215, 0, 0.1){% else %}var(--qrv-bg-card){% endif %};">
+                                <td class="text-center" style="padding: 1rem; border-color: var(--qrv-border);">
+                                    {% if forloop.counter == 1 %}
+                                    <span class="badge fs-5" style="background: linear-gradient(135deg, #f5af19, #f12711); color: #fff;">
+                                        <i class="fas fa-crown"></i> 1
+                                    </span>
+                                    {% elif forloop.counter == 2 %}
+                                    <span class="badge fs-5" style="background: linear-gradient(135deg, #bdc3c7, #2c3e50); color: #fff;">
+                                        <i class="fas fa-medal"></i> 2
+                                    </span>
+                                    {% elif forloop.counter == 3 %}
+                                    <span class="badge fs-5" style="background: linear-gradient(135deg, #cd7f32, #8b4513); color: #fff;">
+                                        <i class="fas fa-award"></i> 3
+                                    </span>
+                                    {% else %}
+                                    <span class="badge" style="background: var(--qrv-border); color: var(--qrv-text-white);">{{ forloop.counter }}</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 1rem; border-color: var(--qrv-border);">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle-sm me-2">
+                                            <span class="avatar-initials-sm">
+                                                {{ participant.first_name.0|default:participant.username.0|upper }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <strong style="color: var(--qrv-text-white);">{{ participant.get_full_name|default:participant.username }}</strong>
+                                            {% if participant == user %}
+                                            <span class="badge ms-1" style="background: var(--qrv-accent-yellow); color: #000;">You</span>
+                                            {% endif %}
+                                            <br>
+                                            <small style="color: var(--qrv-text-gray);">
+                                                {{ participant.profile.department|default:"" }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center" style="padding: 1rem; border-color: var(--qrv-border);">
+                                    <span class="badge fs-6" style="background: linear-gradient(135deg, #11998e, #38ef7d);">{{ participant.attendance_count }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-trophy fa-3x mb-3" style="color: var(--qrv-text-gray);"></i>
+                    <p style="color: var(--qrv-text-gray);">No attendance records yet. Be the first to attend an event!</p>
+                    <a href="{% url 'events:event_list' %}" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                        <i class="fas fa-search me-2"></i>Browse Events
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Stats Sidebar -->
+    <div class="col-lg-4">
+        {% if not is_participant %}
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: 1px solid var(--qrv-accent-yellow); border-radius: 12px; overflow: hidden;">
+            <div class="card-body text-center" style="background: var(--qrv-bg-card);">
+                <i class="fas fa-eye fa-2x mb-3" style="color: var(--qrv-accent-yellow);"></i>
+                <p class="mb-0" style="color: var(--qrv-text-white);">
+                    You are viewing as <strong>{{ user.profile.get_role_display }}</strong>.<br>
+                    <small style="color: var(--qrv-text-gray);">Only participants are ranked in the leaderboard.</small>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-user me-2"></i>{% if is_participant %}Your Stats{% else %}Viewing Stats{% endif %}
+                </h5>
+            </div>
+            <div class="card-body text-center" style="background: var(--qrv-bg-card);">
+                <div class="mb-3">
+                    <div class="avatar-circle mx-auto mb-3">
+                        <span class="avatar-initials">
+                            {{ user.first_name.0|default:user.username.0|upper }}{{ user.last_name.0|default:""|upper }}
+                        </span>
+                    </div>
+                    <h5 style="color: var(--qrv-text-white);">{{ user.get_full_name|default:user.username }}</h5>
+                    {% if not is_participant %}
+                    <span class="badge" style="background: linear-gradient(135deg, #667eea, #764ba2);">{{ user.profile.get_role_display }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="mb-0" style="color: var(--qrv-accent-yellow); font-weight: 700;">{{ user_rank }}</h3>
+                        <small style="color: var(--qrv-text-gray);">{% if is_participant %}Your Rank{% else %}N/A{% endif %}</small>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="mb-0" style="color: var(--qrv-success-green); font-weight: 700;">{{ user_attendance_count }}</h3>
+                        <small style="color: var(--qrv-text-gray);">Events Attended</small>
+                    </div>
+                </div>
+                
+                {% if is_participant %}
+                <hr style="border-color: var(--qrv-border);">
+                
+                <a href="{% url 'attendance:my_attendance' %}" class="btn w-100" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                    <i class="fas fa-history me-2"></i>View My Attendance
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Tips Card -->
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+            <div class="card-header" style="background: linear-gradient(135deg, #4facfe, #00f2fe); padding: 1rem; border: none;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-lightbulb me-2"></i>Tips
+                </h5>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <ul class="mb-0" style="color: var(--qrv-text-white); padding-left: 1.25rem;">
+                    <li class="mb-2">Register for events to be able to mark attendance</li>
+                    <li class="mb-2">Scan QR codes promptly at events</li>
+                    <li class="mb-2">Attend more events to climb the leaderboard!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

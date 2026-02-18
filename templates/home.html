@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block title %}QRVerse - QR-Based Event Attendance System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--qrv-bg-dark) 0%, #0f1535 100%);
+    }
+
+    .hero-content h1 {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--qrv-accent-yellow), var(--qrv-text-white));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-content p {
+        font-size: 1.3rem;
+        color: var(--qrv-text-gray);
+        margin-bottom: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .feature-section {
+        padding: 4rem 2rem;
+        background: var(--qrv-bg-card);
+        border-top: 2px solid var(--qrv-border);
+        border-bottom: 2px solid var(--qrv-border);
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .feature-card {
+        padding: 2rem;
+        background: var(--qrv-hover-dark);
+        border: 2px solid var(--qrv-border);
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        border-color: var(--qrv-accent-yellow);
+        transform: translateY(-6px);
+        box-shadow: 0 8px 24px rgba(255, 215, 0, 0.15);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--qrv-accent-yellow);
+        margin-bottom: 1rem;
+    }
+
+    .feature-card h3 {
+        color: var(--qrv-text-white);
+        margin-bottom: 0.5rem;
+        font-size: 1.3rem;
+    }
+
+    .feature-card p {
+        color: var(--qrv-text-gray);
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .stats-section {
+        padding: 4rem 2rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--qrv-bg-card), var(--qrv-hover-dark));
+        border: 2px solid var(--qrv-border);
+        border-radius: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        border-color: var(--qrv-accent-yellow);
+        transform: scale(1.05);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        color: var(--qrv-accent-yellow);
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        color: var(--qrv-text-gray);
+        font-size: 0.95rem;
+    }
+
+    .cta-section {
+        padding: 4rem 2rem;
+        background: var(--qrv-bg-card);
+        border-top: 2px solid var(--qrv-border);
+        text-align: center;
+    }
+
+    .cta-section h2 {
+        color: var(--qrv-text-white);
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        border: none;
+        padding: 0;
+    }
+
+    .cta-section p {
+        color: var(--qrv-text-gray);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .hero-content h1 {
+            font-size: 2rem;
+        }
+
+        .hero-content p {
+            font-size: 1rem;
+        }
+
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="hero-content">
+        <h1><i class="fas fa-qrcode me-2"></i>QRVerse</h1>
+        <p>Fast, minimal QR-based event attendance management system. Scan & Go!</p>
+        
+        {% if user.is_authenticated %}
+        <div class="hero-buttons">
+            <a href="{% url 'events:dashboard' %}" class="btn qrv-btn-yellow btn-lg">
+                <i class="fas fa-home me-2"></i>Dashboard
+            </a>
+            <a href="{% url 'attendance:scan_qr' %}" class="btn btn-lg" style="background: var(--qrv-success-green); color: #000; font-weight: 600; border: none;">
+                <i class="fas fa-camera me-2"></i>Scan QR
+            </a>
+        </div>
+        {% else %}
+        <div class="hero-buttons">
+            <a href="{% url 'accounts:login' %}" class="btn qrv-btn-yellow btn-lg">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-lg" style="background: var(--qrv-success-green); color: #000; font-weight: 600; border: none;">
+                <i class="fas fa-user-plus me-2"></i>Register
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="feature-section">
+    <h2 style="text-align: center; border: none; margin-bottom: 3rem; color: var(--qrv-text-white);">Why Choose QRVerse?</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h3>Instant Scanning</h3>
+            <p>Fast QR code scanning with instant visual feedback. Mark attendance in seconds.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <h3>Live Analytics</h3>
+            <p>Real-time attendance tracking, analytics, and insights for event organizers.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h3>Leaderboard</h3>
+            <p>Engaging leaderboard to track top participants and encourage attendance.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h3>Mobile Friendly</h3>
+            <p>Fully responsive design works seamlessly on all devices and screen sizes.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Secure & Reliable</h3>
+            <p>Django-based backend with secure authentication and data management.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-palette"></i>
+            </div>
+            <h3>Modern Design</h3>
+            <p>Dark theme with yellow accents, minimal and fast UI for smooth experience.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="stats-section">
+    <div class="stats-grid">
+        <div class="stat-item">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Open Source</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">&lt;1s</div>
+            <div class="stat-label">Scan Time</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">Scalable</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="cta-section">
+    <h2>Ready to Get Started?</h2>
+    <p>Join thousands of event organizers simplifying attendance tracking.</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'events:dashboard' %}" class="btn qrv-btn-yellow btn-lg">
+        <i class="fas fa-arrow-right me-2"></i>Go to Dashboard
+    </a>
+    {% else %}
+    <a href="{% url 'accounts:register' %}" class="btn qrv-btn-yellow btn-lg">
+        <i class="fas fa-rocket me-2"></i>Create Free Account
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

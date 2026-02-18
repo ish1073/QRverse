@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - QRVerse{% endblock %}
+
+{% block content %}
+<h2 class="mb-4" style="color: var(--qrv-text-white);"><i class="fas fa-chart-bar me-2" style="color: var(--qrv-accent-yellow);"></i>Analytics Dashboard</h2>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card" style="background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-0" style="color: #fff; font-weight: 700;">{{ total_events }}</h3>
+                        <small style="color: rgba(255,255,255,0.85);">Total Events</small>
+                    </div>
+                    <i class="fas fa-calendar-alt fa-2x" style="color: rgba(255,255,255,0.5);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card" style="background: linear-gradient(135deg, #11998e, #38ef7d); border: none; border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-0" style="color: #fff; font-weight: 700;">{{ total_registrations }}</h3>
+                        <small style="color: rgba(255,255,255,0.85);">Total Registrations</small>
+                    </div>
+                    <i class="fas fa-users fa-2x" style="color: rgba(255,255,255,0.5);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card" style="background: linear-gradient(135deg, #4facfe, #00f2fe); border: none; border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-0" style="color: #fff; font-weight: 700;">{{ total_attendance }}</h3>
+                        <small style="color: rgba(255,255,255,0.85);">Total Attendance</small>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x" style="color: rgba(255,255,255,0.5);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card" style="background: linear-gradient(135deg, #f093fb, #f5576c); border: none; border-radius: 12px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h3 class="mb-0" style="color: #fff; font-weight: 700;">{{ attendance_rate }}%</h3>
+                        <small style="color: rgba(255,255,255,0.85);">Attendance Rate</small>
+                    </div>
+                    <i class="fas fa-percentage fa-2x" style="color: rgba(255,255,255,0.5);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Events Performance Table -->
+<div class="card">
+    <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border-radius: 12px 12px 0 0;">
+        <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+            <i class="fas fa-table me-2"></i>Event Performance
+        </h5>
+    </div>
+    <div class="card-body" style="background: var(--qrv-bg-card);">
+        {% if events_data %}
+        <div class="table-responsive">
+            <table class="table table-hover" style="color: var(--qrv-text-white);">
+                <thead>
+                    <tr style="border-color: var(--qrv-border);">
+                        <th style="color: var(--qrv-accent-yellow);">Event</th>
+                        <th style="color: var(--qrv-accent-yellow);">Date</th>
+                        <th style="color: var(--qrv-accent-yellow);">Status</th>
+                        <th style="color: var(--qrv-accent-yellow);">Registrations</th>
+                        <th style="color: var(--qrv-accent-yellow);">Attendance</th>
+                        <th style="color: var(--qrv-accent-yellow);">Rate</th>
+                        <th style="color: var(--qrv-accent-yellow);">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events_data %}
+                    <tr style="border-color: var(--qrv-border);">
+                        <td>
+                            <a href="{% url 'events:event_detail' event.pk %}" style="color: var(--qrv-accent-yellow);">
+                                {{ event.title|truncatechars:30 }}
+                            </a>
+                        </td>
+                        <td>{{ event.event_date|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge bg-{% if event.status == 'upcoming' %}upcoming{% elif event.status == 'ongoing' %}ongoing{% elif event.status == 'completed' %}completed{% else %}cancelled{% endif %}">
+                                {{ event.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ event.reg_count }}/{{ event.max_participants }}</td>
+                        <td>{{ event.att_count }}</td>
+                        <td>
+                            {% if event.reg_count > 0 %}
+                                {% widthratio event.att_count event.reg_count 100 as rate %}
+                                <div class="progress" style="height: 20px; background: var(--qrv-border);">
+                                    <div class="progress-bar {% if rate >= 70 %}bg-success{% elif rate >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                         style="width: {{ rate }}%;">
+                                        <span style="color: #fff; font-weight: 600;">{{ rate }}%</span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span style="color: var(--qrv-text-gray);">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'attendance:event_attendance_list' event.pk %}" 
+                               class="btn btn-sm" style="background: var(--qrv-accent-yellow); color: #000;">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center mb-0" style="color: var(--qrv-text-gray);">No event data available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

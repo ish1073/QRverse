@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - QRVerse{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 style="color: var(--qrv-text-white);"><i class="fas fa-calendar-alt me-2" style="color: var(--qrv-accent-yellow);"></i>Events</h2>
+    {% if user.profile.can_create_event %}
+    <a href="{% url 'events:event_create' %}" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+        <i class="fas fa-plus me-2"></i>Create Event
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search/Filter Form -->
+<div class="card mb-4" style="background: var(--qrv-bg-card); border: 1px solid var(--qrv-border); border-radius: 12px;">
+    <div class="card-body" style="background: var(--qrv-bg-card);">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                {{ search_form.search }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.status }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.date_from }}
+            </div>
+            <div class="col-md-2">
+                {{ search_form.date_to }}
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn w-100" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                    <i class="fas fa-search me-2"></i>Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Events List -->
+<div class="row">
+    {% for event in events %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px 12px 0 0;">
+                <h5 class="card-title mb-0" style="color: #fff;\">{{ event.title|truncatechars:30 }}</h5>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <p class="card-text" style="color: var(--qrv-text-gray);">{{ event.description|truncatechars:100|default:"No description" }}</p>
+                
+                <ul class="list-unstyled" style="color: var(--qrv-text-white);">
+                    <li class="mb-2">
+                        <i class="fas fa-calendar me-2" style="color: var(--qrv-accent-yellow);"></i>
+                        {{ event.event_date|date:"M d, Y" }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-clock me-2" style="color: var(--qrv-accent-yellow);"></i>
+                        {{ event.start_time|time:"H:i" }} - {{ event.end_time|time:"H:i" }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-map-marker-alt me-2" style="color: var(--qrv-accent-yellow);"></i>
+                        {{ event.venue|truncatechars:25 }}
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-user me-2" style="color: var(--qrv-accent-yellow);"></i>
+                        {{ event.organizer.get_full_name|default:event.organizer.username }}
+                    </li>
+                    <li>
+                        <i class="fas fa-users me-2" style="color: var(--qrv-accent-yellow);"></i>
+                        {{ event.registered_count }}/{{ event.max_participants }} registered
+                    </li>
+                </ul>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-{% if event.status == 'upcoming' %}upcoming{% elif event.status == 'ongoing' %}ongoing{% elif event.status == 'completed' %}completed{% else %}cancelled{% endif %}">
+                        {{ event.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer" style="background: rgba(255,255,255,0.1); border-top: none; border-radius: 0 0 12px 12px;">
+                <a href="{% url 'events:event_detail' event.pk %}" class="btn w-100\" style="background: linear-gradient(135deg, #f5af19, #f12711); color: #fff; border: none; font-weight: 600;">
+                    <i class="fas fa-eye me-2"></i>View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-4" style="color: var(--qrv-text-gray);">
+            <i class="fas fa-info-circle fa-2x mb-3"></i>
+            <p>No events found. {% if user.profile.can_create_event %}<a href="{% url 'events:event_create' %}" style="color: var(--qrv-accent-yellow);">Create one now!</a>{% endif %}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" style="background: var(--qrv-hover-dark); border-color: var(--qrv-border); color: var(--qrv-text-white);" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+        </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+            <a class="page-link" style="{% if page_obj.number == num %}background: var(--qrv-accent-yellow); border-color: var(--qrv-accent-yellow); color: #000;{% else %}background: var(--qrv-hover-dark); border-color: var(--qrv-border); color: var(--qrv-text-white);{% endif %}" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+        </li>
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" style="background: var(--qrv-hover-dark); border-color: var(--qrv-border); color: var(--qrv-text-white);" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}My Attendance - QRVerse{% endblock %}
+
+{% block content %}
+<h2 class="mb-4" style="color: var(--qrv-text-white);"><i class="fas fa-check-circle me-2" style="color: var(--qrv-accent-yellow);"></i>My Attendance History</h2>
+
+<!-- Stats Card -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card" style="background: linear-gradient(135deg, #11998e, #38ef7d); border: none; border-radius: 12px;">
+            <div class="card-body text-center">
+                <h2 class="mb-0" style="color: #fff; font-weight: 700;">{{ total_attended }}</h2>
+                <p class="mb-0" style="color: rgba(255,255,255,0.85);">Events Attended</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance List -->
+<div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px; overflow: hidden;">
+    <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border: none;">
+        <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+            <i class="fas fa-history me-2"></i>Attendance Records
+        </h5>
+    </div>
+    <div class="card-body" style="background: var(--qrv-bg-card); padding: 0;">
+        {% if attendances %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" style="color: var(--qrv-text-white); background: var(--qrv-bg-card);">
+                <thead style="background: var(--qrv-hover-dark);">
+                    <tr style="border-color: var(--qrv-border);">
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">#</th>
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Event</th>
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Date</th>
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Venue</th>
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Marked At</th>
+                        <th style="color: var(--qrv-accent-yellow); padding: 1rem; border: none;">Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for att in attendances %}
+                    <tr style="border-color: var(--qrv-border); background: var(--qrv-bg-card); transition: background 0.2s ease;" onmouseover="this.style.background='var(--qrv-hover-dark)'" onmouseout="this.style.background='var(--qrv-bg-card)'">
+                        <td style="padding: 1rem; border-color: var(--qrv-border); color: var(--qrv-text-gray);">{{ forloop.counter }}</td>
+                        <td style="padding: 1rem; border-color: var(--qrv-border);">
+                            <a href="{% url 'events:event_detail' att.event.pk %}" style="color: var(--qrv-accent-yellow); text-decoration: none; font-weight: 600;">
+                                {{ att.event.title }}
+                            </a>
+                        </td>
+                        <td style="padding: 1rem; border-color: var(--qrv-border);">{{ att.event.event_date|date:"M d, Y" }}</td>
+                        <td style="padding: 1rem; border-color: var(--qrv-border); color: var(--qrv-text-gray);">{{ att.event.venue|truncatechars:20 }}</td>
+                        <td style="padding: 1rem; border-color: var(--qrv-border);">{{ att.marked_at|date:"M d, Y H:i" }}</td>
+                        <td style="padding: 1rem; border-color: var(--qrv-border);">
+                            {% if att.marked_via == 'qr_scan' %}
+                            <span class="badge" style="background: linear-gradient(135deg, #11998e, #38ef7d); padding: 0.5rem 0.75rem;">
+                                <i class="fas fa-qrcode me-1"></i>QR Scan
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background: var(--qrv-accent-yellow); color: #000; padding: 0.5rem 0.75rem;">
+                                <i class="fas fa-keyboard me-1"></i>Manual
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-3x mb-3" style="color: var(--qrv-text-gray);"></i>
+            <p style="color: var(--qrv-text-gray);">No attendance records yet.</p>
+            <a href="{% url 'events:event_list' %}" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                <i class="fas fa-search me-2"></i>Browse Events
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

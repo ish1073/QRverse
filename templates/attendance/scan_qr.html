@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Scan QR Code - QRVerse{% endblock %}
+
+{% block extra_css %}
+<style>
+    #qr-reader {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    #qr-reader video {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1.25rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #fff;">
+                    <i class="fas fa-qrcode me-2"></i>Scan QR Code
+                </h4>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <div class="text-center mb-4">
+                    <p class="lead" style="color: var(--qrv-text-gray);">Scan the event QR code to mark your attendance</p>
+                </div>
+                
+                <!-- QR Scanner Container -->
+                <div id="qr-reader" class="mb-4"></div>
+                
+                <!-- Manual Entry Option -->
+                <div class="text-center mt-4">
+                    <p style="color: var(--qrv-text-gray);">Or enter the event code manually:</p>
+                    <form method="post" action="{% url 'attendance:mark_attendance' %}" class="row justify-content-center g-2">
+                        {% csrf_token %}
+                        <div class="col-auto">
+                            <input type="text" name="event_code" class="form-control" 
+                                   placeholder="Enter Event Code" required 
+                                   style="text-transform: uppercase;">
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                                <i class="fas fa-check me-2"></i>Mark Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Result Display -->
+                <div id="result" class="mt-4" style="display: none;">
+                    <div class="alert" id="result-alert">
+                        <span id="result-message"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="card mt-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #4facfe, #00f2fe); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0" style="color: #fff;"><i class="fas fa-info-circle me-2"></i>Instructions</h5>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <ol class="mb-0" style="color: var(--qrv-text-white);">
+                    <li>Allow camera access when prompted</li>
+                    <li>Point your camera at the event QR code</li>
+                    <li>Hold steady until the code is scanned</li>
+                    <li>Your attendance will be marked automatically</li>
+                </ol>
+                <div class="mt-3 p-3" style="background: var(--qrv-bg-dark); border: 1px solid var(--qrv-border); border-radius: 8px; color: var(--qrv-accent-yellow);">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Note:</strong> <span style="color: var(--qrv-text-gray);">You must be registered for the event before marking attendance.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- HTML5 QR Code Scanner Library -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    // QR Scanner configuration
+    const html5QrcodeScanner = new Html5QrcodeScanner(
+        "qr-reader",
+        { 
+            fps: 10, 
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0
+        }
+    );
+    
+    function onScanSuccess(decodedText, decodedResult) {
+        // Stop scanning
+        html5QrcodeScanner.clear();
+        
+        // Send to server
+        markAttendance(decodedText);
+    }
+    
+    function onScanFailure(error) {
+        // Ignore scan failures (happens constantly while scanning)
+    }
+    
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    
+    function markAttendance(eventCode) {
+        // Get CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        // Send AJAX request
+        fetch("{% url 'attendance:mark_attendance' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: 'event_code=' + encodeURIComponent(eventCode)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Use real-time feedback overlay
+                if (typeof QRVerseRealtime !== 'undefined') {
+                    QRVerseRealtime.showScanSuccess(data.message, data.event_title);
+                }
+                
+                // Redirect after feedback
+                setTimeout(() => {
+                    window.location.href = '/events/' + data.event_id + '/';
+                }, 3000);
+            } else {
+                // Use real-time error feedback
+                if (typeof QRVerseRealtime !== 'undefined') {
+                    QRVerseRealtime.showScanFailure(data.message);
+                }
+                
+                // Restart scanner after feedback
+                setTimeout(() => {
+                    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+                }, 3500);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            if (typeof QRVerseRealtime !== 'undefined') {
+                QRVerseRealtime.showScanFailure('Network error. Please try again.');
+            }
+            
+            setTimeout(() => {
+                html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+            }, 3500);
+        });
+    }
+    
+    // Handle manual form submission with feedback
+    document.querySelector('form[action="{% url "attendance:mark_attendance" %}"]').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const eventCode = this.querySelector('[name="event_code"]').value;
+        if (eventCode) {
+            markAttendance(eventCode);
+        }
+    });
+</script>
+{% endblock %}

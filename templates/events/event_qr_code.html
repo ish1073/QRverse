@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Code - {{ event.title }} - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1.25rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #fff;">
+                    <i class="fas fa-qrcode me-2"></i>Event QR Code
+                </h4>
+            </div>
+            <div class="card-body text-center" style="background: var(--qrv-bg-card);">
+                <h5 style="color: var(--qrv-text-white);">{{ event.title }}</h5>
+                <p style="color: var(--qrv-text-gray);">
+                    {{ event.event_date|date:"l, F d, Y" }} | {{ event.start_time|time:"H:i" }} - {{ event.end_time|time:"H:i" }}
+                </p>
+                
+                <hr style="border-color: var(--qrv-border);">
+                
+                <!-- QR Code Display -->
+                <div class="qr-code-container my-4">
+                    {% if event.qr_code %}
+                    <img src="{{ event.qr_code.url }}" alt="Event QR Code" class="img-fluid" style="max-width: 300px; border-radius: 12px;">
+                    {% else %}
+                    <div class="p-3" style="background: var(--qrv-bg-dark); border: 1px solid var(--qrv-border); border-radius: 8px; color: var(--qrv-accent-yellow);">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        QR Code not generated yet.
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Event Code -->
+                <div class="p-3 mb-3" style="background: var(--qrv-bg-dark); border: 1px solid var(--qrv-border); border-radius: 8px;">
+                    <span style="color: var(--qrv-text-gray);"><strong>Event Code:</strong></span>
+                    <code class="fs-5" style="color: var(--qrv-accent-yellow);">{{ event.unique_code }}</code>
+                </div>
+                
+                <p style="color: var(--qrv-text-gray);">
+                    <i class="fas fa-info-circle me-2" style="color: var(--qrv-accent-yellow);"></i>
+                    Participants can scan this QR code or enter the event code to mark attendance.
+                </p>
+                
+                <hr style="border-color: var(--qrv-border);">
+                
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    {% if event.qr_code %}
+                    <a href="{% url 'events:download_qr_code' event.pk %}" class="btn" style="background: var(--qrv-success-green); color: #000; font-weight: 600;">
+                        <i class="fas fa-download me-2"></i>Download QR Code
+                    </a>
+                    {% endif %}
+                    <button onclick="window.print()" class="btn" style="background: var(--qrv-border); color: var(--qrv-text-white);">
+                        <i class="fas fa-print me-2"></i>Print
+                    </button>
+                    <a href="{% url 'events:event_detail' event.pk %}" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Event
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .navbar, .btn, footer, .alert-info {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: none !important;
+        }
+        .qr-code-container img {
+            max-width: 400px !important;
+        }
+    }
+</style>
+{% endblock %}

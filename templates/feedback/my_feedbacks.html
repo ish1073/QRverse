@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}My Feedbacks - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 style="color: var(--qrv-text-white);">
+                <i class="fas fa-comments me-2" style="color: var(--qrv-accent-yellow);"></i>My Feedbacks
+            </h2>
+            <a href="{% url 'events:dashboard' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+        
+        <!-- Feedback List -->
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0" style="color: #fff;">
+                    <i class="fas fa-list me-2"></i>Feedback History ({{ feedbacks.count }})
+                </h5>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                {% if feedbacks %}
+                <div class="list-group list-group-flush">
+                    {% for feedback in feedbacks %}
+                    <a href="{% url 'events:event_detail' feedback.event.pk %}" class="list-group-item list-group-item-action" style="background: var(--qrv-bg-card); border-color: var(--qrv-border); padding: 1.5rem;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 style="color: var(--qrv-text-white); margin-bottom: 0.5rem;">
+                                    <i class="fas fa-calendar-check me-2" style="color: var(--qrv-accent-yellow);"></i>
+                                    {{ feedback.event.title }}
+                                </h6>
+                                <div style="color: var(--qrv-accent-yellow); font-size: 1.1rem;">
+                                    {{ feedback.get_rating_display_stars }}
+                                </div>
+                                {% if feedback.comment %}
+                                <p class="mt-2 mb-0" style="color: var(--qrv-text-gray); font-size: 0.9rem;">
+                                    "{{ feedback.comment|truncatewords:20 }}"
+                                </p>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                <small style="color: var(--qrv-text-gray);">
+                                    {{ feedback.created_at|date:"M d, Y" }}
+                                </small>
+                                <div class="mt-2">
+                                    <span class="badge" style="background: var(--qrv-bg-dark); color: var(--qrv-text-gray);">
+                                        {{ feedback.event.event_date|date:"M d" }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center p-5">
+                    <i class="fas fa-comment-slash fa-3x mb-3" style="color: var(--qrv-text-gray);"></i>
+                    <p style="color: var(--qrv-text-gray);">You haven't submitted any feedback yet.</p>
+                    <a href="{% url 'attendance:my_attendance' %}" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                        <i class="fas fa-calendar-check me-2"></i>View Attended Events
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

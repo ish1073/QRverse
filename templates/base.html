@@ -1,0 +1,183 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QRVerse{% endblock %}</title>
+    
+    <!-- Poppins Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <!-- Real-Time Updates CSS -->
+    <link rel="stylesheet" href="{% static 'css/realtime.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Minimal Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark qrv-navbar">
+        <div class="container">
+            <a class="navbar-brand qrv-brand" href="{% url 'home' %}">
+                <i class="fas fa-qrcode me-2"></i><strong>QRVerse</strong>
+            </a>
+            
+            <button class="navbar-toggler qrv-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                {% if user.is_authenticated %}
+                <!-- Main Nav Items -->
+                <ul class="navbar-nav mx-auto qrv-nav-main">
+                    <li class="nav-item">
+                        <a class="nav-link qrv-nav-link" href="{% url 'events:dashboard' %}">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    {% if user.profile.role == 'participant' %}
+                    <li class="nav-item">
+                        <a class="nav-link qrv-nav-link qrv-highlight" href="{% url 'attendance:scan_qr' %}">
+                            <i class="fas fa-camera me-1"></i>Scan
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link qrv-nav-link" href="{% url 'events:event_list' %}">
+                            <i class="fas fa-calendar me-1"></i>Events
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- User Menu -->
+                <ul class="navbar-nav ms-auto">
+                    <!-- Notifications Bell -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative qrv-nav-link" href="{% url 'notifications:list' %}" title="Notifications">
+                            <i class="fas fa-bell me-1"></i>Notifications
+                            {% with unread_count=user.notifications.filter|dictsort:"is_read" %}
+                            {% if unread_count %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="unread-badge">
+                                <span id="unread-count">0</span>
+                            </span>
+                            {% endif %}
+                            {% endwith %}
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link qrv-nav-user" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>{{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end qrv-dropdown">
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                                <i class="fas fa-user me-2"></i>Profile
+                            </a></li>
+                            {% if user.profile.role == 'participant' %}
+                            <li><a class="dropdown-item" href="{% url 'attendance:my_attendance' %}">
+                                <i class="fas fa-check-circle me-2"></i>My Attendance
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'feedback:my_feedbacks' %}">
+                                <i class="fas fa-comments me-2"></i>My Feedbacks
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'attendance:leaderboard' %}">
+                                <i class="fas fa-trophy me-2"></i>Leaderboard
+                            </a></li>
+                            {% endif %}
+                            {% if user.profile.role == 'admin' or user.profile.role == 'organizer' %}
+                            <li><hr class="dropdown-divider"></li>
+                            {% if user.profile.role == 'organizer' %}
+                            <li><a class="dropdown-item" href="{% url 'events:my_events' %}">
+                                <i class="fas fa-bookmark me-2"></i>My Events
+                            </a></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'attendance:analytics' %}">
+                                <i class="fas fa-chart-bar me-2"></i>Analytics
+                            </a></li>
+                            {% endif %}
+                            {% if user.profile.role == 'admin' %}
+                            <li><a class="dropdown-item" href="{% url 'accounts:user_list' %}">
+                                <i class="fas fa-users-cog me-2"></i>Manage Users
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'emails:send_system_email' %}">
+                                <i class="fas fa-envelope me-2"></i>Send Emails
+                            </a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item qrv-logout">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                {% else %}
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link qrv-nav-link" href="{% url 'accounts:login' %}">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-sm qrv-btn-yellow" href="{% url 'accounts:register' %}">Register</a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages -->
+    <div class="container mt-3">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} qrv-alert alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    
+    <!-- Main Content -->
+    <main class="qrv-main">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="qrv-footer">
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="fas fa-qrcode me-2"></i><strong>QRVerse</strong>
+            </p>
+            <small>
+                QR-based Event Attendance System
+            </small>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    <!-- Real-Time Updates JS -->
+    <script src="{% static 'js/realtime.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

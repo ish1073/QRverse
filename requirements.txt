@@ -1,0 +1,25 @@
+# QRVerse - Requirements
+# QR-based Event Attendance Management System
+
+# Django Framework
+Django>=4.2,<5.0
+
+# QR Code Generation
+qrcode[pil]>=7.4
+
+# Image Processing (required by qrcode)
+Pillow>=10.0
+
+# MySQL Database Connector (for production)
+# Uncomment below for MySQL support
+# mysqlclient>=2.2
+
+# Environment Variables (optional)
+python-dotenv>=1.0
+
+# For production deployment
+gunicorn>=21.0
+whitenoise>=6.5
+
+# Development tools (optional)
+# django-debug-toolbar>=4.1

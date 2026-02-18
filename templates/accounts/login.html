@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #f5af19, #ffd700); padding: 1.5rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #000; font-weight: 700;">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </h4>
+            </div>
+            <div class="card-body p-4" style="background: var(--qrv-bg-card);">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                            {{ form.username.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback d-block" style="color: var(--qrv-error-red);">
+                            {{ form.password.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors|join:", " }}
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn qrv-btn-yellow w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </button>
+                </form>
+            </div>
+            <div class="card-footer text-center" style="background: var(--qrv-bg-dark); border-top: 1px solid var(--qrv-border); border-radius: 0 0 12px 12px;">
+                <p class="mb-0" style="color: var(--qrv-text-gray);">
+                    Don't have an account? 
+                    <a href="{% url 'accounts:register' %}" style="color: var(--qrv-accent-yellow);">Register here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

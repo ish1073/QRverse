@@ -1,0 +1,12 @@
+"""
+Events App Configuration
+Handles event management and QR code generation.
+"""
+
+from django.apps import AppConfig
+
+
+class EventsConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'events'
+    verbose_name = 'Event Management'

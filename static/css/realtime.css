@@ -1,0 +1,326 @@
+/*
+ * QRVerse Real-Time Updates Styles
+ * Visual feedback for live updates
+ */
+
+/* Real-time Feedback Overlay */
+.realtime-feedback {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.realtime-feedback.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Success Feedback */
+.realtime-success {
+    background: rgba(0, 0, 0, 0.95);
+}
+
+.realtime-success .feedback-content {
+    text-align: center;
+    animation: scaleIn 0.3s ease;
+}
+
+.realtime-success .feedback-icon {
+    font-size: 5rem;
+    color: #00ff41;
+    margin-bottom: 1rem;
+    animation: bounceIn 0.5s ease;
+}
+
+.realtime-success h2 {
+    color: #00ff41;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.realtime-success .feedback-message {
+    color: #ffffff;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.realtime-success .feedback-event {
+    color: #ffd700;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Error Feedback */
+.realtime-error {
+    background: rgba(0, 0, 0, 0.95);
+}
+
+.realtime-error .feedback-content {
+    text-align: center;
+    animation: scaleIn 0.3s ease;
+}
+
+.realtime-error .feedback-icon {
+    font-size: 5rem;
+    color: #ff4444;
+    margin-bottom: 1rem;
+}
+
+.realtime-error h2 {
+    color: #ff4444;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.realtime-error .feedback-message {
+    color: #ffffff;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.realtime-error .feedback-hint {
+    color: #b0b8cc;
+    font-size: 1rem;
+}
+
+/* Progress bar at bottom of feedback */
+.feedback-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: currentColor;
+    animation: progress 3s linear forwards;
+}
+
+.realtime-success .feedback-progress {
+    background: #00ff41;
+}
+
+.realtime-error .feedback-progress {
+    background: #ff4444;
+}
+
+/* Shake animation for errors */
+.feedback-content.shake {
+    animation: shake 0.5s ease;
+}
+
+/* Live Indicator */
+#realtime-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0, 255, 65, 0.15);
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 1000;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#realtime-indicator i {
+    font-size: 0.9rem;
+}
+
+#realtime-indicator.pulse {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+}
+
+#realtime-indicator.pulse i {
+    animation: spin 0.5s ease;
+}
+
+/* Stat value highlight on change */
+[data-stat] {
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+[data-stat].updating {
+    transform: scale(1.1);
+    color: #ffd700 !important;
+}
+
+/* Live badge for event cards */
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 255, 65, 0.15);
+    color: #00ff41;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.live-badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #00ff41;
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+}
+
+/* Animations */
+@keyframes scaleIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes bounceIn {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+@keyframes progress {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes blink {
+    0%, 50%, 100% {
+        opacity: 1;
+    }
+    25%, 75% {
+        opacity: 0.4;
+    }
+}
+
+/* Toast notification for real-time updates */
+.realtime-toast {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: var(--qrv-bg-card, #1a1d23);
+    border: 1px solid var(--qrv-border, #2d3139);
+    border-left: 4px solid #ffd700;
+    padding: 12px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    z-index: 1001;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    max-width: 350px;
+}
+
+.realtime-toast.show {
+    transform: translateX(0);
+}
+
+.realtime-toast-title {
+    color: #ffd700;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.realtime-toast-message {
+    color: var(--qrv-text-white, #fff);
+    font-size: 0.85rem;
+}
+
+/* Attendance counter animation */
+.attendance-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.attendance-counter .count {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffd700;
+    min-width: 40px;
+    text-align: center;
+}
+
+.attendance-counter.increment .count {
+    animation: countUp 0.3s ease;
+}
+
+@keyframes countUp {
+    0% {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    #realtime-indicator {
+        bottom: 10px;
+        right: 10px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+    }
+    
+    .realtime-feedback .feedback-icon {
+        font-size: 4rem;
+    }
+    
+    .realtime-feedback h2 {
+        font-size: 2rem;
+    }
+    
+    .realtime-toast {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+    }
+}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form_title }} - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: 1px solid var(--qrv-border); border-radius: 12px;">
+            <div class="card-header" style="background: var(--qrv-bg-dark); border-bottom: 1px solid var(--qrv-border); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: var(--qrv-text-white);">
+                    <i class="fas fa-{% if form_title == 'Create New Event' %}plus{% else %}edit{% endif %} me-2" style="color: var(--qrv-accent-yellow);"></i>
+                    {{ form_title }}
+                </h4>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Title -->
+                    <div class="mb-3">
+                        <label for="id_title" class="form-label">Event Title *</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.title.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="id_description" class="form-label">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.description.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Event Date -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_event_date" class="form-label">Event Date *</label>
+                            {{ form.event_date }}
+                            {% if form.event_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.event_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Start Time -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_start_time" class="form-label">Start Time *</label>
+                            {{ form.start_time }}
+                            {% if form.start_time.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.start_time.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- End Time -->
+                        <div class="col-md-4 mb-3">
+                            <label for="id_end_time" class="form-label">End Time *</label>
+                            {{ form.end_time }}
+                            {% if form.end_time.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.end_time.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Venue -->
+                    <div class="mb-3">
+                        <label for="id_venue" class="form-label">Venue *</label>
+                        {{ form.venue }}
+                        {% if form.venue.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.venue.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Max Participants -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_max_participants" class="form-label">Max Participants</label>
+                            {{ form.max_participants }}
+                            {% if form.max_participants.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.max_participants.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="col-md-6 mb-3">
+                            <label for="id_status" class="form-label">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.status.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors|join:", " }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                            <i class="fas fa-save me-2"></i>Save Event
+                        </button>
+                        <a href="{% url 'events:event_list' %}" class="btn" style="background: var(--qrv-border); color: var(--qrv-text-white);">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

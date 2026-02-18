@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Mark Attendance - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #11998e, #38ef7d); padding: 1.25rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #fff;">
+                    <i class="fas fa-keyboard me-2"></i>Manual Attendance Entry
+                </h4>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <p class="text-center mb-4" style="color: var(--qrv-text-gray);">
+                    Enter the event code to mark your attendance.
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="event_code" class="form-label" style="color: var(--qrv-text-white);">Event Code</label>
+                        <input type="text" name="event_code" id="event_code" 
+                               class="form-control form-control-lg text-center" 
+                               placeholder="Enter Event Code" 
+                               required 
+                               style="text-transform: uppercase; letter-spacing: 2px;">
+                        <small class="form-text" style="color: var(--qrv-text-gray);">
+                            The event code is displayed on the event QR code.
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-lg w-100" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                        <i class="fas fa-check-circle me-2"></i>Mark Attendance
+                    </button>
+                </form>
+                
+                <hr style="border-color: var(--qrv-border);">
+                
+                <div class="text-center">
+                    <p class="mb-2" style="color: var(--qrv-text-gray);">Prefer to scan?</p>
+                    <a href="{% url 'attendance:scan_qr' %}" class="btn" style="background: var(--qrv-border); color: var(--qrv-text-white);">
+                        <i class="fas fa-qrcode me-2"></i>Scan QR Code
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

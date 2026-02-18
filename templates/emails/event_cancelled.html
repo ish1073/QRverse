@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0e27; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0a0e27; padding: 40px 20px;">
+        <tr>
+            <td align="center">
+                <table width="600" cellpadding="0" cellspacing="0" style="background-color: #1a1f3a; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #f5af19, #f12711); padding: 30px; text-align: center;">
+                            <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700;">
+                                ⚠️ Event Cancelled
+                            </h1>
+                        </td>
+                    </tr>
+                    
+                    <!-- Body -->
+                    <tr>
+                        <td style="padding: 40px 30px;">
+                            <h2 style="color: #ffffff; margin: 0 0 20px 0; font-size: 24px;">
+                                Hello {{ user.first_name|default:user.username }},
+                            </h2>
+                            
+                            <p style="color: #a0a3b1; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                                We regret to inform you that the following event has been cancelled:
+                            </p>
+                            
+                            <div style="background: rgba(241, 39, 17, 0.15); border: 1px solid rgba(245, 175, 25, 0.3); padding: 25px; margin: 25px 0; border-radius: 12px;">
+                                <h3 style="color: #f5af19; margin: 0 0 15px 0; font-size: 22px; text-decoration: line-through;">
+                                    {{ event.title }}
+                                </h3>
+                                <table cellpadding="0" cellspacing="0" style="width: 100%;">
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #a0a3b1; width: 100px;">📅 Date:</td>
+                                        <td style="padding: 8px 0; color: #666; text-decoration: line-through;">{{ event.event_date|date:"F d, Y" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #a0a3b1;">📍 Venue:</td>
+                                        <td style="padding: 8px 0; color: #666; text-decoration: line-through;">{{ event.venue }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 8px 0; color: #a0a3b1;">📊 Status:</td>
+                                        <td style="padding: 8px 0; color: #f12711; font-weight: bold;">CANCELLED</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <p style="color: #a0a3b1; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                                We apologize for any inconvenience. Please check QRVerse for other upcoming events.
+                            </p>
+                            
+                            <a href="{{ event_url }}" style="display: inline-block; background: linear-gradient(135deg, #ffd700, #ff8c00); color: #0a0e27; text-decoration: none; padding: 15px 40px; border-radius: 50px; font-weight: 700; font-size: 16px;">
+                                Browse Events →
+                            </a>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background-color: #0f1225; padding: 25px 30px; text-align: center; border-top: 1px solid #2a2f4a;">
+                            <p style="color: #666; font-size: 14px; margin: 0;">
+                                © 2025 {{ site_name }}. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

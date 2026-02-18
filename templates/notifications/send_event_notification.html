@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Send Notification - {{ event.title }} - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1.25rem; border-radius: 12px 12px 0 0;">
+                <h4 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-bullhorn me-2"></i>Send Notification
+                </h4>
+            </div>
+            <div class="card-body" style="padding: 2rem;">
+                <!-- Event Info -->
+                <div class="mb-4 p-3" style="background: var(--qrv-bg-dark); border-radius: 8px; border: 1px solid var(--qrv-border);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 style="color: var(--qrv-accent-yellow); margin-bottom: 0.5rem;">
+                                <i class="fas fa-calendar-check me-2"></i>{{ event.title }}
+                            </h5>
+                            <p class="mb-0" style="color: var(--qrv-text-gray);">
+                                <i class="fas fa-calendar me-1"></i> {{ event.event_date|date:"F d, Y" }}
+                            </p>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge" style="background: linear-gradient(135deg, #11998e, #38ef7d); font-size: 1rem; padding: 0.5rem 1rem;">
+                                <i class="fas fa-users me-1"></i> {{ participant_count }} Participant{{ participant_count|pluralize }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if participant_count == 0 %}
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    No participants are registered for this event yet. Notifications will be sent once participants register.
+                </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Subject -->
+                    <div class="mb-4">
+                        <label for="{{ form.subject.id_for_label }}" class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            {{ form.subject.label }}
+                        </label>
+                        {{ form.subject }}
+                        {% if form.subject.errors %}
+                        <div class="text-danger mt-2">{{ form.subject.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Message -->
+                    <div class="mb-4">
+                        <label for="{{ form.message.id_for_label }}" class="form-label" style="color: var(--qrv-text-white); font-weight: 600;">
+                            {{ form.message.label }}
+                        </label>
+                        {{ form.message }}
+                        <small style="color: var(--qrv-text-gray);">Max 500 characters</small>
+                        {% if form.message.errors %}
+                        <div class="text-danger mt-2">{{ form.message.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div class="mb-4 p-3" style="background: var(--qrv-bg-dark); border-radius: 8px; border: 1px solid var(--qrv-border);">
+                        <small style="color: var(--qrv-text-gray);">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Notification will be sent to <strong style="color: var(--qrv-accent-yellow);">{{ participant_count }}</strong> registered participant{{ participant_count|pluralize }}.
+                        </small>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;" {% if participant_count == 0 %}disabled{% endif %}>
+                            <i class="fas fa-paper-plane me-2"></i>Send Notification
+                        </button>
+                        <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                        <a href="{% url 'notifications:sent_notifications' event.pk %}" class="btn btn-outline-info">
+                            <i class="fas fa-history me-2"></i>View Sent
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - QRVerse{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Profile Info -->
+    <div class="col-md-4">
+        <div class="card mb-4" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-user-circle me-2"></i>Profile
+                </h5>
+            </div>
+            <div class="card-body text-center" style="background: var(--qrv-bg-card);">
+                <div class="avatar-circle mx-auto mb-3">
+                    <span class="avatar-initials">
+                        {{ user.first_name.0|default:user.username.0|upper }}{{ user.last_name.0|default:""|upper }}
+                    </span>
+                </div>
+                <h4 style="color: var(--qrv-text-white);">{{ user.get_full_name|default:user.username }}</h4>
+                <span class="badge" style="background: var(--qrv-accent-yellow); color: #000;">{{ user.profile.get_role_display }}</span>
+                <hr style="border-color: var(--qrv-border);">
+                <p class="mb-1" style="color: var(--qrv-text-gray);">
+                    <i class="fas fa-envelope me-2" style="color: var(--qrv-accent-yellow);"></i>{{ user.email|default:"No email" }}
+                </p>
+                <p class="mb-1" style="color: var(--qrv-text-gray);">
+                    <i class="fas fa-phone me-2" style="color: var(--qrv-accent-yellow);"></i>{{ user.profile.phone|default:"No phone" }}
+                </p>
+                <p class="mb-1" style="color: var(--qrv-text-gray);">
+                    <i class="fas fa-building me-2" style="color: var(--qrv-accent-yellow);"></i>{{ user.profile.department|default:"No department" }}
+                </p>
+                <p class="mb-0" style="color: var(--qrv-text-gray);">
+                    <i class="fas fa-id-card me-2" style="color: var(--qrv-accent-yellow);"></i>{{ user.profile.student_id|default:"No ID" }}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Profile Form -->
+    <div class="col-md-8">
+        <div class="card" style="background: var(--qrv-bg-card); border: none; border-radius: 12px;">
+            <div class="card-header" style="background: linear-gradient(135deg, #11998e, #38ef7d); padding: 1rem; border-radius: 12px 12px 0 0;">
+                <h5 class="mb-0" style="color: #fff; font-weight: 700;">
+                    <i class="fas fa-edit me-2"></i>Edit Profile
+                </h5>
+            </div>
+            <div class="card-body" style="background: var(--qrv-bg-card);">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h6 class="mb-3" style="color: var(--qrv-accent-yellow);">Basic Information</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: var(--qrv-text-white);">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: var(--qrv-text-white);">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--qrv-text-white);">Email</label>
+                        {{ user_form.email }}
+                    </div>
+                    
+                    <hr style="border-color: var(--qrv-border);">
+                    <h6 class="mb-3" style="color: var(--qrv-accent-yellow);">Additional Information</h6>
+                    
+                    <div class="mb-3">
+                        <label class="form-label" style="color: var(--qrv-text-white);">Phone</label>
+                        {{ profile_form.phone }}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: var(--qrv-text-white);">Department</label>
+                            {{ profile_form.department }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="color: var(--qrv-text-white);">Student/Employee ID</label>
+                            {{ profile_form.student_id }}
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="background: var(--qrv-accent-yellow); color: #000; font-weight: 600;">
+                        <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
